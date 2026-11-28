@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07172b">
+<title>Haptic Lab — Feel the Digital World</title>
+<style>
+:root{--bg:#07172b;--panel:#0d2340;--panel2:#102b4d;--ink:#edf6ff;--muted:#a9c2dc;--blue:#65baff;--cyan:#79e0f2;--violet:#9b8cff;--line:rgba(143,195,238,.19);--glow:0 0 34px rgba(76,169,255,.18)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#153b65 0,transparent 36%),linear-gradient(160deg,#07172b,#091b32 55%,#071426);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+button{font:inherit}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line)}.brand{display:flex;gap:11px;align-items:center;font-weight:800;letter-spacing:.16em;font-size:.9rem}.brand-mark{width:34px;height:34px;border:1px solid #65baff;border-radius:10px;display:grid;place-items:center;color:var(--cyan);box-shadow:var(--glow)}.top-note{font-size:.76rem;color:var(--muted);letter-spacing:.12em}
+.hero{min-height:510px;display:grid;grid-template-columns:1.02fr .98fr;gap:35px;align-items:center;padding:70px 0 60px}.eyebrow{color:var(--cyan);font-size:.75rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase}.hero h1{font-size:clamp(2.8rem,6vw,5.3rem);line-height:.99;letter-spacing:-.055em;margin:18px 0 22px}.gradient{background:linear-gradient(95deg,#79caff,#9b9aff 75%);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{font-size:1.08rem;color:var(--muted);max-width:540px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{border:1px solid var(--line);background:rgba(100,177,255,.1);color:var(--ink);padding:11px 17px;border-radius:999px;cursor:pointer;transition:.2s}.btn.primary{background:linear-gradient(100deg,#398eea,#7169e8);border:0;box-shadow:0 8px 28px #367fca44}.btn:hover,.navbtn:hover,.choice:hover{transform:translateY(-2px);border-color:#72c4ff}.hero-visual{position:relative;min-height:350px;display:grid;place-items:center}.orb{position:absolute;width:min(340px,80%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 45% 45%,rgba(81,176,255,.18),rgba(79,130,255,.05) 48%,transparent 70%);border:1px solid rgba(111,195,255,.25);box-shadow:inset 0 0 55px #58aaff19,0 0 70px #4c9bff17;animation:pulse 5s ease-in-out infinite}.orb:before,.orb:after{content:"";position:absolute;inset:12%;border:1px solid #72c6ff35;border-radius:50%;transform:rotateX(65deg) rotateZ(20deg)}.orb:after{inset:0;transform:rotateX(70deg) rotateZ(-28deg)}.glove{position:relative;width:min(330px,85%);filter:drop-shadow(0 20px 30px #0008);z-index:1}.node{position:absolute;width:12px;height:12px;border-radius:50%;background:#8ce8ff;box-shadow:0 0 0 8px #63c9ff25,0 0 22px #69d8ff;animation:blink 2s infinite}.n1{top:18%;left:43%}.n2{top:31%;left:64%}.n3{top:51%;left:36%}.n4{top:63%;left:55%}
+.page-view{display:none}
+.page-view.active{display:block}
+.explore-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}
+.explore-card{min-height:180px;text-align:left;padding:24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#102b4cdd,#0b2039dd);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:9px;transition:.2s}
+.explore-card:hover{transform:translateY(-3px);border-color:#72c4ff;box-shadow:var(--glow)}
+.explore-number{color:var(--cyan);font-size:.75rem;font-weight:800;letter-spacing:.15em}
+.explore-card strong{font-size:1.2rem}
+.explore-card small{color:var(--muted);font-size:.9rem}
+.explore-arrow{color:var(--cyan);font-size:.88rem;margin-top:auto}
+.page-back{margin:0 0 8px}.page-nav{padding-top:8px}.page-nav .page-back{display:inline-flex;align-items:center}
+@media(max-width:800px){.explore-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.explore-grid{grid-template-columns:1fr}}
+
+
+/* Styles limited to the What is Wearable Haptic page */
+#what .what-content{max-width:1120px}
+#what .section-head{max-width:1000px}
+#what .section-head p{max-width:920px;line-height:1.85;margin-top:14px}
+#what .what-subhead{margin:38px 0 18px}
+#what .what-subhead h3{font-size:1.65rem;line-height:1.2;margin:7px 0}
+#what .what-subhead p{color:var(--muted);margin:0}
+#what .what-feedback-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+#what .what-feedback-card{padding:19px;min-height:180px}
+#what .what-feedback-card h3{margin:10px 0 5px}
+#what .what-feedback-card p{font-size:.9rem;color:var(--muted);margin:0}
+#what .what-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#1b4770;color:#8edbff;font-size:1.55rem}
+#what .what-devices-heading{margin-top:46px}
+#what .what-device-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+#what .what-device-card{padding:0;overflow:hidden;align-self:start}
+#what .what-device-card summary{list-style:none;display:flex;align-items:center;gap:16px;padding:20px 22px;cursor:pointer;min-height:132px}
+#what .what-device-card summary::-webkit-details-marker{display:none}
+#what .what-device-card summary::marker{content:""}
+#what .what-device-icon{flex:0 0 58px;width:58px;height:58px;border-radius:17px;background:#1b4770;color:#8edbff;display:grid;place-items:center;font-size:1.8rem}
+#what .what-device-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+#what .what-device-title strong{color:var(--ink);font-size:1.2rem}
+#what .what-device-title small{color:var(--muted);font-size:.98rem}
+#what .what-device-plus{color:var(--cyan);font-size:1.8rem;line-height:1;transition:transform .2s}
+#what .what-device-card[open] .what-device-plus{transform:rotate(45deg)}
+#what .what-device-expanded{border-top:1px solid var(--line);padding-bottom:4px}
+#what .what-device-visual{height:230px;min-height:230px;overflow:hidden;background:linear-gradient(145deg,#f7f9fc,#e8eef5);display:flex;align-items:center;justify-content:center;padding:12px 18px}
+#what .what-device-visual img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+#what .what-device-caption{padding:14px 20px 4px}
+#what .what-device-company{color:var(--cyan);font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#what .what-device-name{color:var(--ink);font-weight:750;font-size:1rem;margin-top:4px}
+#what .what-device-expanded p{padding:8px 20px 18px;margin:0;color:var(--muted);font-size:.92rem}
+\n
+/* Section 04 — Limitations & Future Directions */
+#future .future-intro{max-width:900px}
+#future .future-intro p{max-width:820px}
+#future .future-kicker{display:inline-flex;align-items:center;gap:9px;color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:.16em}
+#future .future-kicker:before{content:"";width:24px;height:1px;background:var(--cyan)}
+#future .future-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:stretch;margin:28px 0 26px}
+#future .future-statement{padding:30px;border:1px solid rgba(112,198,255,.28);border-radius:22px;background:linear-gradient(145deg,#12365a,#0b2039);display:flex;flex-direction:column;justify-content:center;min-height:270px}
+#future .future-statement h3{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.12;letter-spacing:-.04em;margin:12px 0}
+#future .future-statement p{color:var(--muted);max-width:520px;margin:0}
+#future .future-visual{position:relative;overflow:hidden;min-height:270px;border:1px solid var(--line);border-radius:22px;background:radial-gradient(circle at 50% 48%,#1c5681 0,#102d4b 40%,#0a1d34 76%);display:grid;place-items:center}
+#future .future-visual:before,#future .future-visual:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #71d7ff55;border-radius:50%;transform:rotateX(68deg) rotateZ(25deg);box-shadow:0 0 35px #4dbfff18}
+#future .future-visual:after{width:280px;height:150px;transform:rotateX(65deg) rotateZ(-28deg)}
+#future .touch-hand{position:relative;z-index:1;width:190px;height:190px;filter:drop-shadow(0 12px 22px #0008)}
+#future .touch-label{position:absolute;z-index:2;font-size:.68rem;letter-spacing:.14em;color:#bcecff;text-transform:uppercase}
+#future .touch-label.left{left:18px;top:20px}
+#future .touch-label.right{right:18px;bottom:20px}
+#future .section-mini-title{font-size:1.1rem;margin:34px 0 14px}
+#future .reality-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+#future .reality-card{padding:20px;border:1px solid var(--line);border-radius:17px;background:#0c213b}
+#future .reality-icon{width:38px;height:38px;border-radius:12px;background:#17466b;color:#8ee5ff;display:grid;place-items:center;font-size:1.25rem;margin-bottom:12px}
+#future .reality-card h4{font-size:1rem;margin:0 0 7px}
+#future .reality-card p{font-size:.88rem;color:var(--muted);margin:0}
+#future .focus-panel{margin-top:28px;padding:25px;border:1px solid rgba(109,197,255,.27);border-radius:21px;background:linear-gradient(145deg,#102b49,#0a1c32)}
+#future .focus-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:18px}
+#future .focus-head h3{font-size:1.45rem;margin:5px 0}
+#future .focus-head p{color:var(--muted);font-size:.88rem;margin:0;max-width:430px}
+#future .touch-compare{display:grid;grid-template-columns:1fr 52px 1fr;gap:12px;align-items:stretch}
+#future .touch-side{border:1px solid var(--line);border-radius:16px;padding:18px;background:#091c31}
+#future .touch-side h4{margin:0 0 12px;font-size:1rem}
+#future .touch-side.real{border-color:#65baff66}
+#future .touch-side.digital{border-color:#9b8cff66}
+#future .touch-chip-row{display:flex;flex-wrap:wrap;gap:7px}
+#future .touch-chip{border:1px solid #6cb9e955;border-radius:99px;padding:6px 9px;font-size:.76rem;color:#d4efff;background:#173c5c}
+#future .touch-side.digital .touch-chip{border-color:#a89aff55;background:#29294f;color:#e2ddff}
+#future .gap-arrow{display:grid;place-items:center;color:var(--cyan);font-size:1.7rem}
+#future .gap-caption{font-size:.8rem;color:var(--muted);margin:13px 0 0;text-align:center}
+#future .future-tabs{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0 13px}
+#future .future-tab{border:1px solid var(--line);border-radius:999px;background:#0a1e35;color:var(--muted);padding:9px 13px;cursor:pointer;font-size:.83rem;transition:.2s}
+#future .future-tab.active{color:#effaff;border-color:#69c8ff;background:#16436a;box-shadow:0 0 22px #4aaeff22}
+#future .future-detail{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start;padding:19px;border:1px solid var(--line);border-radius:16px;background:#091c31;min-height:125px}
+#future .future-detail-icon{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:#17466b;color:#8ee5ff;font-size:1.7rem}
+#future .future-detail h4{margin:0 0 5px}
+#future .future-detail p{margin:0;color:var(--muted);font-size:.92rem}
+#future .minor-limitations{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+#future .minor-limit{padding:16px;border:1px solid var(--line);border-radius:15px;background:#0b2038}
+#future .minor-limit strong{display:block;margin-bottom:5px;font-size:.91rem}
+#future .minor-limit span{font-size:.82rem;color:var(--muted)}
+#future .future-ending{margin-top:30px;padding:28px;border:1px solid rgba(116,207,255,.28);border-radius:20px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#17456a88,transparent 70%),#0b2038}
+#future .future-ending h3{font-size:clamp(1.6rem,3vw,2.4rem);margin:7px 0}
+#future .future-ending p{color:var(--muted);max-width:700px;margin:0 auto}
+@media(max-width:800px){#future .future-hero{grid-template-columns:1fr}#future .reality-grid,#future .minor-limitations{grid-template-columns:1fr}#future .touch-compare{grid-template-columns:1fr}#future .gap-arrow{transform:rotate(90deg)}#future .focus-head{display:block}}
+@media(max-width:540px){#future .future-statement{padding:23px}#future .focus-panel{padding:17px}#future .future-detail{grid-template-columns:1fr}}
+
+@keyframes pulse{50%{transform:scale(1.04);opacity:.8}}@keyframes blink{50%{box-shadow:0 0 0 13px #63c9ff12,0 0 30px #69d8ff}}
+.section{padding:55px 0;border-top:1px solid var(--line)}.section-head{max-width:700px;margin-bottom:28px}.section h2{font-size:clamp(1.9rem,4vw,3rem);line-height:1.1;letter-spacing:-.035em;margin:9px 0 12px}.section-head p{color:var(--muted);margin:0}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.card{background:linear-gradient(145deg,#102b4cdd,#0b2039dd);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--glow)}.card h3{margin:0 0 8px}.card p{color:var(--muted);margin:0}.statline{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.pill{border:1px solid var(--line);border-radius:99px;padding:6px 11px;color:#c9e7ff;font-size:.8rem}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.flow-step{position:relative;text-align:left;min-height:225px;border:1px solid var(--line);background:#0c213b;border-radius:18px;padding:19px;color:var(--ink);cursor:pointer;transition:.2s}.flow-step.active{border-color:#71c7ff;background:linear-gradient(150deg,#153d63,#102442);box-shadow:var(--glow)}.num{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#3c9dea,#8176ed);font-weight:800;margin-bottom:15px}.flow-step h3{font-size:1.02rem;margin:0 0 9px}.flow-step p{font-size:.88rem;color:var(--muted);margin:0}.flow-detail{margin-top:15px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}.detail-tag{color:var(--cyan);font-size:.75rem;font-weight:800;letter-spacing:.14em}.detail-copy{color:var(--muted);margin:5px 0 0}.detail-controls{display:flex;gap:8px}
+.feedback-grid,.app-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.choice{border:1px solid var(--line);background:#0c213b;border-radius:17px;padding:18px;text-align:left;color:var(--ink);cursor:pointer;transition:.2s}.choice.active{border-color:#79c9ff;background:#153858;box-shadow:var(--glow)}.symbol{width:43px;height:43px;border-radius:13px;background:#1b4770;color:#8edbff;display:grid;place-items:center;font-size:1.35rem;margin-bottom:13px}.choice strong{display:block}.choice small{display:block;color:var(--muted);margin-top:5px}.feedback-detail{margin-top:14px}
+.app-grid{grid-template-columns:repeat(2,1fr)}.app-card{display:flex;gap:16px;align-items:flex-start}.app-icon{flex:0 0 48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#1a4168;color:#8bdcff;font-size:1.4rem}.app-card h3{margin:0 0 5px}.app-card p{font-size:.92rem}
+.note{font-size:.82rem;color:#8faecb;margin-top:18px}.footer{padding:35px 0 50px;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s}.reveal.visible{opacity:1;transform:none}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:52px 0 35px}.hero-visual{min-height:300px}.flow{grid-template-columns:repeat(2,1fr)}.feedback-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.wrap{width:min(100% - 28px,1120px)}.top-note{display:none}.two-col{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.flow-step{min-height:205px;padding:15px}.flow-detail{grid-template-columns:1fr}.app-grid{grid-template-columns:1fr}.hero h1{font-size:3.2rem}}
+
+/* How page: dedicated hardware component illustrations */
+#how .flow-detail{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:28px;align-items:stretch;padding:18px}
+#how .component-visual{min-height:330px;border-radius:15px;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#174b78 0%,#0b2746 48%,#071a30 100%);border:1px solid #24547b;position:relative}
+#how .component-visual:after{content:"";position:absolute;inset:14px;border:1px solid #55cfff35;border-radius:10px;pointer-events:none}
+#how .component-visual svg{width:100%;height:100%;max-height:390px;display:block}
+#how .component-info{display:flex;flex-direction:column;justify-content:center;padding:12px 12px 12px 0}
+#how .component-info h3{font-size:clamp(1.35rem,2.4vw,2rem);margin:10px 0 8px}
+#how .component-info .detail-copy{line-height:1.8}
+#how .component-caption{margin-top:20px;color:#7ddcff;font-size:.72rem;font-weight:800;letter-spacing:.13em}
+#how .detail-controls{margin-top:25px;display:flex;gap:8px;flex-wrap:wrap}
+#how .flow-step{min-height:190px}
+@media(max-width:800px){#how .flow-detail{grid-template-columns:1fr}#how .component-visual{min-height:280px}#how .component-info{padding:8px 5px 4px}}
+@media(max-width:540px){#how .component-visual{min-height:230px}#how .flow-step{min-height:170px}}
+
+
+/* Refined How-it-works experience */
+#how.how-redesign{padding-top:42px}
+#how .how-shell{max-width:1240px}
+#how .how-heading{max-width:900px;margin-bottom:30px}
+#how .how-heading p{max-width:850px;line-height:1.8}
+#how .how-stepper{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr 26px 1fr;align-items:center;gap:10px;margin:28px 0 34px}
+#how .flow-step{min-height:94px;padding:15px 17px;border:1px solid rgba(75,178,237,.28);border-radius:18px;background:linear-gradient(145deg,rgba(12,39,68,.96),rgba(7,26,48,.96));display:flex;align-items:center;gap:13px;text-align:left;position:relative;overflow:hidden}
+#how .flow-step:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent,rgba(56,190,255,.08),transparent);transform:translateX(-120%);transition:transform .55s}
+#how .flow-step:hover:after,#how .flow-step.active:after{transform:translateX(120%)}
+#how .flow-step.active{border-color:#4edaff;box-shadow:0 0 0 1px #36cfff55,0 0 28px #159ce955,inset 0 0 22px #168bc522;background:linear-gradient(145deg,#10466e,#0b294a)}
+#how .step-icon{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#1c6595,#0b2a4b);border:1px solid #287db1;box-shadow:inset 0 0 18px #4dcfff22;color:#72e8ff}
+#how .step-icon svg{width:35px;height:35px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#how .step-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+#how .step-copy b{font-size:.76rem;color:#79e5ff;letter-spacing:.06em;white-space:nowrap}
+#how .step-copy strong{font-size:1.03rem;color:#f2f8ff;letter-spacing:0}
+#how .step-copy small{font-size:.78rem;color:#b3cde5;white-space:nowrap}
+#how .step-arrow{color:#49dfff;font-size:2rem;text-align:center;text-shadow:0 0 15px #36cfff}
+#how .how-detail{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:36px;padding:18px;border:1px solid #269bd4;border-radius:24px;background:linear-gradient(135deg,rgba(11,43,75,.96),rgba(5,24,46,.98));box-shadow:0 0 34px #087cc522,inset 0 0 28px #1686c111;align-items:stretch}
+#how .how-visual-wrap{min-width:0;min-height:430px;border:1px solid #1b527a;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#123d64 0%,#092541 55%,#06182c 100%);display:flex;flex-direction:column}
+#how .visual-topline,#how .visual-foot{display:flex;justify-content:space-between;align-items:center;padding:13px 17px;color:#7dcdf0;font-size:.66rem;font-weight:800;letter-spacing:.13em}
+#how .visual-topline{border-bottom:1px solid #31749b33}
+#how .visual-topline i{display:inline-block;width:7px;height:7px;background:#59e5ff;border-radius:50%;box-shadow:0 0 12px #59e5ff;margin-right:7px}
+#how .component-visual{flex:1;min-height:330px;border:0;border-radius:0;background:transparent;display:grid;place-items:center;padding:10px 12px}
+#how .component-visual:after{inset:12px;border:1px solid #55cfff20;border-radius:9px}
+#how .component-visual svg{width:100%;height:100%;max-height:390px;display:block}
+#how .visual-foot{border-top:1px solid #31749b33;color:#6997b9;font-size:.6rem}
+#how .live-indicator{color:#5de4ff}
+#how .component-info{display:flex;flex-direction:column;justify-content:center;padding:20px 20px 18px 0;min-width:0}
+#how .detail-tag{font-size:.72rem;color:#58e0ff;letter-spacing:.16em}
+#how .component-info h3{font-size:clamp(1.65rem,3vw,2.5rem);line-height:1.12;letter-spacing:-.035em;margin:13px 0 16px;color:#f5f9ff}
+#how .component-info h3:after{content:"";display:block;width:58px;height:4px;border-radius:3px;background:linear-gradient(90deg,#45e5ff,#4c9bff);margin-top:17px;box-shadow:0 0 14px #37cfff88}
+#how .component-info .detail-copy{font-size:1.02rem;line-height:1.8;color:#c4dcf3;margin:0}
+#how .component-caption{margin-top:17px;font-size:.65rem;line-height:1.5;letter-spacing:.12em;color:#67dfff}
+#how .mini-process{display:flex;align-items:flex-start;justify-content:space-between;gap:7px;margin:25px 0 4px}
+#how .mini-process>span{font-size:1.5rem;color:#347aa5;padding-top:9px}
+#how .mini-node{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1;text-align:center;color:#c2d9ed;opacity:.62;transition:.25s}
+#how .mini-node.active{opacity:1;color:#f3fbff}
+#how .mini-icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;border:1px solid #1b6592;background:linear-gradient(145deg,#103a60,#092541);font-size:1.7rem;color:#6ee6ff}
+#how .mini-node.active .mini-icon{border-color:#4ce0ff;box-shadow:0 0 22px #24bfff55,inset 0 0 18px #29bfff33;color:#a4f4ff}
+#how .mini-node small{font-size:.69rem;line-height:1.25;color:inherit}
+#how .detail-controls{margin-top:23px;display:flex;gap:10px;flex-wrap:wrap}
+#how .detail-controls .btn{padding:10px 16px}
+#how .detail-controls button:disabled{opacity:.38;cursor:not-allowed;transform:none}
+@media(max-width:900px){#how .how-stepper{grid-template-columns:1fr 20px 1fr;row-gap:12px}#how .step-arrow:nth-of-type(4){display:none}#how .how-detail{grid-template-columns:1fr}#how .component-info{padding:10px 12px 14px}}
+@media(max-width:560px){#how .how-stepper{grid-template-columns:1fr 18px 1fr;gap:7px}#how .flow-step{min-height:78px;padding:10px 8px;gap:8px;border-radius:13px}#how .step-icon{width:38px;height:38px;flex-basis:38px}#how .step-icon svg{width:27px;height:27px}#how .step-copy b{font-size:.64rem}#how .step-copy strong{font-size:.84rem}#how .step-copy small{font-size:.64rem;white-space:normal}#how .step-arrow{font-size:1.5rem}#how .how-detail{padding:10px;border-radius:17px}#how .how-visual-wrap{min-height:290px}#how .component-visual{min-height:220px}#how .visual-foot{font-size:.49rem;letter-spacing:.07em}#how .mini-icon{width:42px;height:42px}#how .mini-process{gap:3px}#how .mini-process>span{font-size:1.1rem}#how .mini-node small{font-size:.58rem}}
+
+
+/* Real-world applications: two interactive case studies */
+#applications.applications-redesign{padding-top:42px}
+#applications .applications-shell{max-width:1240px}
+#applications .applications-heading{max-width:900px;margin-bottom:28px}
+#applications .applications-heading p{max-width:850px;line-height:1.8}
+#applications .case-switcher{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 22px}
+#applications .case-tab{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;border:1px solid rgba(75,178,237,.28);border-radius:17px;background:linear-gradient(145deg,rgba(12,39,68,.96),rgba(7,26,48,.96));color:var(--ink);cursor:pointer;transition:.22s}
+#applications .case-tab:hover{transform:translateY(-2px);border-color:#58dfff}
+#applications .case-tab.active{border-color:#4edaff;box-shadow:0 0 0 1px #36cfff44,0 0 26px #159ce933,inset 0 0 18px #168bc522;background:linear-gradient(145deg,#10466e,#0b294a)}
+#applications .case-tab-icon{width:48px;height:48px;flex:0 0 48px;border-radius:15px;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#1c6595,#0b2a4b);border:1px solid #287db1;color:#72e8ff}
+#applications .case-tab-icon svg{width:29px;height:29px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#applications .case-tab-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+#applications .case-tab-copy small{color:#79e5ff;font-size:.68rem;font-weight:800;letter-spacing:.12em}
+#applications .case-tab-copy strong{font-size:1.02rem}
+#applications .case-tab-copy em{font-style:normal;color:var(--muted);font-size:.8rem}
+#applications .case-panel{display:none;border:1px solid #269bd4;border-radius:24px;background:linear-gradient(135deg,rgba(11,43,75,.96),rgba(5,24,46,.98));box-shadow:0 0 34px #087cc522,inset 0 0 28px #1686c111;overflow:hidden}
+#applications .case-panel.active{display:block;animation:caseIn .35s ease both}
+@keyframes caseIn{from{opacity:.45;transform:translateY(7px)}to{opacity:1;transform:none}}
+#applications .case-panel-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 25px 16px}
+#applications .case-kicker{color:#59e4ff;font-size:.7rem;font-weight:850;letter-spacing:.16em}
+#applications .case-panel-head h3{font-size:clamp(1.5rem,3vw,2.2rem);line-height:1.15;margin:6px 0 4px}
+#applications .case-panel-head p{color:var(--muted);margin:0;font-size:.92rem}
+#applications .case-number{border:1px solid #2a8fc3;border-radius:999px;padding:7px 13px;color:#72e8ff;font-weight:800;font-size:.75rem;letter-spacing:.1em;white-space:nowrap}
+#applications .case-body{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr);gap:22px;padding:0 22px 23px;align-items:stretch}
+#applications .media-frame{position:relative;min-width:0;overflow:hidden;border:1px solid #1d5a83;border-radius:17px;background:#020d1b;aspect-ratio:16/9;align-self:start}
+#applications .media-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#applications .case-info{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:6px 8px}
+#applications .case-info h4{font-size:1.15rem;margin:0 0 9px;color:#f2f8ff}
+#applications .case-info p{font-size:.91rem;line-height:1.75;color:#c4dcf3;margin:0 0 13px}
+#applications .observe-list{list-style:none;padding:0;margin:2px 0 14px;display:grid;gap:9px}
+#applications .observe-list li{display:flex;gap:10px;color:#d7eaff;font-size:.86rem;line-height:1.5}
+#applications .observe-list li:before{content:"↗";color:#54e2ff;font-weight:900}
+#applications .prompt-box{border:1px solid #2876a2;border-radius:14px;background:rgba(20,75,112,.24);padding:13px 15px;margin-top:4px}
+#applications .prompt-box strong{display:block;color:#69e5ff;font-size:.68rem;letter-spacing:.14em;margin-bottom:6px}
+#applications .prompt-box p{margin:0;font-size:.86rem;line-height:1.65;color:#d9edff}
+#applications .case-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid #2c668a55;background:rgba(3,18,34,.45)}
+#applications .source-note{color:#91b5d2;font-size:.75rem;line-height:1.55}
+#applications .source-link{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#83eaff;border:1px solid #287eac;border-radius:999px;padding:9px 13px;font-size:.78rem;font-weight:750;transition:.2s}
+#applications .source-link:hover{background:#123d5d;border-color:#65dfff}
+#applications .research-visual{border:1px solid #1d5a83;border-radius:17px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#123d64 0%,#092541 55%,#06182c 100%);padding:14px;aspect-ratio:16/9;display:grid;place-items:center}
+#applications .research-visual svg{width:100%;height:100%;max-height:310px;display:block}
+#applications .research-video-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:7px}
+#applications .research-video-links a{font-size:.77rem}
+#applications .case-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:8px 0 12px}
+#applications .case-fact{border:1px solid #28628b;border-radius:12px;padding:10px 11px;background:rgba(16,53,83,.45)}
+#applications .case-fact b{display:block;color:#70e5ff;font-size:1.15rem;line-height:1.2}
+#applications .case-fact small{display:block;color:#a9c7df;font-size:.68rem;line-height:1.35;margin-top:4px}
+#applications .research-caution{font-size:.75rem!important;color:#91b5d2!important;border-left:2px solid #3b9bc8;padding-left:10px;margin-top:8px!important}
+#applications .case-transition{margin:20px 0 0;padding:19px 22px;border:1px solid rgba(80,190,235,.22);border-radius:17px;background:linear-gradient(120deg,rgba(12,49,79,.72),rgba(8,30,54,.72));display:flex;gap:14px;align-items:center}
+#applications .case-transition-mark{width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#143e61;color:#76e7ff;display:grid;place-items:center;font-size:1.3rem}
+#applications .case-transition strong{display:block;color:#eff9ff;font-size:.95rem}
+#applications .case-transition p{margin:3px 0 0;color:var(--muted);font-size:.84rem}
+@media(max-width:860px){#applications .case-body{grid-template-columns:1fr}#applications .case-info{padding:8px 3px 2px}#applications .research-visual{aspect-ratio:16/8}}
+@media(max-width:560px){#applications .case-switcher{grid-template-columns:1fr}#applications .case-panel-head{padding:18px 16px 13px}#applications .case-body{padding:0 13px 16px;gap:14px}#applications .case-footer{padding:13px 15px}#applications .case-number{font-size:.65rem}#applications .case-facts{gap:6px}#applications .case-fact{padding:8px}#applications .case-fact b{font-size:1rem}#applications .case-fact small{font-size:.62rem}}
+
+
+/* Explore menu refinements: balanced 2 × 2 cards and single-line title */
+#exploreMenu .section-head{max-width:none;width:100%}
+#exploreMenu .section-head h2{font-size:clamp(2.15rem,4.15vw,3.65rem);line-height:1.08;white-space:nowrap;letter-spacing:-.035em}
+#exploreMenu .explore-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:820px){
+  #exploreMenu .section-head h2{white-space:normal}
+  #exploreMenu .explore-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  #exploreMenu .explore-grid{grid-template-columns:1fr}
+}
+
+</style>
+</head>
+<body>
+<header class="wrap topbar">
+  <div class="brand"><span class="brand-mark">⌁</span> HAPTIC LAB</div>
+  <div class="top-note">INTERACTIVE TECHNOLOGY EXPLORER · 2026</div>
+</header>
+<main>
+<div id="homeView" class="page-view active">
+<section class="wrap hero">
+  <div>
+    <div class="eyebrow">Beyond sight. Beyond sound.</div>
+    <h1>Feel the<br><span class="gradient">digital world.</span></h1>
+    <p>Discover wearable haptic devices — how a smart glove can turn digital information into sensations you can feel.</p>
+    <div class="hero-actions"><button class="btn primary" id="exploreBtn" type="button">Explore the technology ↘</button></div>
+  </div>
+  <div class="hero-visual" aria-label="Illustration of a futuristic haptic glove">
+    <div class="orb"></div>
+    <img
+      class="glove"
+      src="images/haptic-glove.png"
+      alt="A futuristic wearable haptic glove"
+    >
+    <span class="node n1"></span><span class="node n2"></span><span class="node n3"></span><span class="node n4"></span>
+    
+  </div>
+</section>
+</div>
+
+<section id="exploreMenu" class="wrap section page-view">
+  <div class="section-head">
+    <div class="eyebrow">EXPLORE HAPTIC WEARABLES</div>
+    <h2>Discover the <span class="gradient">digital sense of touch.</span></h2>
+    <p>Choose a topic to explore.</p>
+  </div>
+  <div class="explore-grid">
+    <button class="explore-card" data-page="what" type="button"><span class="explore-number">01</span><strong>What Are Wearable Haptic Devices?</strong><small>Understand the technology and why it matters.</small><span class="explore-arrow">Explore →</span></button>
+    <button class="explore-card" data-page="how" type="button"><span class="explore-number">02</span><strong>How it works</strong><small>Follow the process from sensing to touch.</small><span class="explore-arrow">Explore →</span></button>
+    <button class="explore-card" data-page="applications" type="button"><span class="explore-number">03</span><strong>Real-world applications</strong><small>Explore VR gaming and assistive technology case studies.</small><span class="explore-arrow">Explore →</span></button>
+    <button class="explore-card" data-page="future" type="button"><span class="explore-number">04</span><strong>Limitations &amp; Future Directions</strong><small>Explore the gap between digital and real touch.</small><span class="explore-arrow">Explore →</span></button>
+  </div>
+  <button class="btn page-back" data-page="homeView" type="button">← Back to home</button>
+</section>
+
+<section id="what" class="section page-view">
+  <div class="wrap page-nav">
+    <button class="btn page-back" data-page="exploreMenu" type="button">← Back to topics</button>
+  </div>
+  <div class="wrap reveal what-content">
+    <div class="section-head">
+      <div class="eyebrow">01 / Introduction</div>
+      <h2>Understanding <span class="gradient">Haptic Wearable Devices</span></h2>
+      <p>Wearable haptic devices are technologies worn on the body that transform digital information into physical sensations, such as vibration, pressure, stretching and temperature. They allow users to physically feel and interact with the digital world.</p>
+    </div>
+
+    <div class="what-subhead">
+      <div class="eyebrow">02 / Tactile sensations</div>
+      <h3>Types of <span class="gradient">Tactile Feedback</span></h3>
+      <p>Different technologies can create different kinds of touch sensations.</p>
+    </div>
+    <div class="what-feedback-grid">
+      <article class="card what-feedback-card"><span class="what-symbol">〰</span><h3>Vibration</h3><p>Small, rapid movements that signal contact, alerts or interaction.</p></article>
+      <article class="card what-feedback-card"><span class="what-symbol">◉</span><h3>Pressure</h3><p>Force applied to the skin to suggest pressing, squeezing or resistance.</p></article>
+      <article class="card what-feedback-card"><span class="what-symbol">↔</span><h3>Stretching</h3><p>Pulling or tension across the skin to communicate movement or direction.</p></article>
+      <article class="card what-feedback-card"><span class="what-symbol">♨</span><h3>Temperature</h3><p>Thermal cues that simulate warm or cool sensations in some devices.</p></article>
+    </div>
+
+    <div class="what-subhead what-devices-heading">
+      <div class="eyebrow">03 / Device showcase</div>
+      <h3>Explore Wearable <span class="gradient">Devices</span></h3>
+      <p>Wearable haptic systems come in different forms, from simple tactile alerts to more complex force-feedback mechanisms. Select a device to learn more.</p>
+    </div>
+    <div class="what-device-grid">
+      <details class="card what-device-card">
+        <summary>
+          <span class="what-device-icon" aria-hidden="true">⌚</span>
+          <span class="what-device-title"><strong>Haptic Wristband</strong><small>Wrist · Vibration feedback</small></span>
+          <span class="what-device-plus" aria-hidden="true">+</span>
+        </summary>
+        <div class="what-device-expanded">
+          <div class="what-device-visual"><img src="images/haptic-wristband.png" alt="Haptic wristband"></div>
+          <div class="what-device-caption"><div class="what-device-company">Company · German Aerospace Center (DLR)</div><div class="what-device-name">Device · Haptic Wristband</div></div>
+          <p>A wearable wristband can deliver tactile notifications or interaction cues through vibration, allowing users to receive feedback directly on the wrist.</p>
+        </div>
+      </details>
+      <details class="card what-device-card">
+        <summary>
+          <span class="what-device-icon" aria-hidden="true">▤</span>
+          <span class="what-device-title"><strong>Haptic Vest</strong><small>Torso · Distributed vibration feedback</small></span>
+          <span class="what-device-plus" aria-hidden="true">+</span>
+        </summary>
+        <div class="what-device-expanded">
+          <div class="what-device-visual"><img src="images/haptic-vest.png" alt="Haptic vest"></div>
+          <div class="what-device-caption"><div class="what-device-company">Company · bHaptics</div><div class="what-device-name">Device · TactSuit</div></div>
+          <p>Vibration motors distributed across the vest provide localized tactile cues that can represent impacts, movement and events in VR experiences.</p>
+        </div>
+      </details>
+      <details class="card what-device-card">
+        <summary>
+          <span class="what-device-icon" aria-hidden="true">✋</span>
+          <span class="what-device-title"><strong>Haptic Glove</strong><small>Hand · Vibrotactile feedback</small></span>
+          <span class="what-device-plus" aria-hidden="true">+</span>
+        </summary>
+        <div class="what-device-expanded">
+          <div class="what-device-visual"><img src="images/haptic-glove2.png" alt="Haptic gloves"></div>
+          <div class="what-device-caption"><div class="what-device-company">Company · bHaptics</div><div class="what-device-name">Device · TactGlove (DK series)</div></div>
+          <p>Wearable gloves use small actuators to create tactile sensations on the hands, helping users feel virtual interactions such as contact or gestures.</p>
+        </div>
+      </details>
+      <details class="card what-device-card">
+        <summary>
+          <span class="what-device-icon" aria-hidden="true">⛓</span>
+          <span class="what-device-title"><strong>Hand Exoskeleton</strong><small>Hand / Arm · Mechanical force feedback</small></span>
+          <span class="what-device-plus" aria-hidden="true">+</span>
+        </summary>
+        <div class="what-device-expanded">
+          <div class="what-device-visual"><img src="images/haptic-exoskeleton.png" alt="Hand exoskeleton haptic device"></div>
+          <div class="what-device-caption"><div class="what-device-company">Company · German Aerospace Center (DLR)</div><div class="what-device-name">Device · Exodex Adam</div></div>
+          <p>A robotic-finger interface that provides controlled force feedback at the fingertips and palm, allowing users to feel and manipulate virtual objects.</p>
+        </div>
+      </details>
+    </div>
+    <p class="note">These examples show different approaches to wearable haptics. Device capabilities vary by model and application.</p>
+  </div>
+</section>
+
+<section id="how" class="section page-view how-redesign">
+  <div class="wrap page-nav"><button class="btn page-back" data-page="exploreMenu" type="button">← Back to topics</button></div>
+  <div class="wrap reveal how-shell">
+    <div class="section-head how-heading">
+      <div class="eyebrow">02 / THE MECHANISM</div>
+      <h2>How does it <span class="gradient">work?</span></h2>
+      <p>From sensing movement to feeling a virtual object — explore how a haptic glove turns digital signals into physical sensations.</p>
+    </div>
+    <div class="how-stepper" id="flow" aria-label="Four stages of haptic feedback">
+      <button class="flow-step active" data-step="0" type="button">
+        <span class="step-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 25V14a2.5 2.5 0 0 1 5 0v9-13a2.5 2.5 0 0 1 5 0v13-11a2.5 2.5 0 0 1 5 0v13-8a2.5 2.5 0 0 1 5 0v13c0 8-5 13-12 13h-2c-4 0-7-2-9-6l-5-9a2.7 2.7 0 0 1 4.5-3z"/><path d="M23 37v-5m-5 0h10"/></svg></span>
+        <span class="step-copy"><b>01 <strong>Sensing</strong></b><small>Capture movement</small></span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">›</span>
+      <button class="flow-step" data-step="1" type="button">
+        <span class="step-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 18h12v12H18zM20 4v8m8-8v8M20 36v8m8-8v8M4 20h8m-8 8h8m24-8h8m-8 8h8"/><path d="m21 24 2 2 4-5"/></svg></span>
+        <span class="step-copy"><b>02 <strong>Processing</strong></b><small>Interpret the data</small></span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">›</span>
+      <button class="flow-step" data-step="2" type="button">
+        <span class="step-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="15" width="25" height="18" rx="5"/><path d="M33 21h5v6h-5M13 20h15M13 25h9M20 10v5m-8 18v5m16-5v5"/><path d="M39 13v22M43 18v12"/></svg></span>
+        <span class="step-copy"><b>03 <strong>Actuation</strong></b><small>Generate feedback</small></span>
+      </button>
+      <span class="step-arrow" aria-hidden="true">›</span>
+      <button class="flow-step" data-step="3" type="button">
+        <span class="step-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M3 25h7l4-12 7 24 7-29 6 29 5-12h6"/></svg></span>
+        <span class="step-copy"><b>04 <strong>Feedback</strong></b><small>Feel the touch</small></span>
+      </button>
+    </div>
+    <article class="card how-detail" aria-live="polite">
+      <div class="how-visual-wrap">
+        <div class="visual-topline"><span><i></i> SYSTEM VISUALISATION</span><span id="visualIndex">01 / 04</span></div>
+        <div class="component-visual" id="componentVisual" aria-label="Illustration of the selected haptic glove component"></div>
+        <div class="visual-foot"><span>HAPTIC GLOVE · HARDWARE OVERVIEW</span><span class="live-indicator">● ACTIVE STAGE</span></div>
+      </div>
+      <div class="component-info">
+        <div class="detail-tag" id="stepTag">STAGE 01 · SENSING</div>
+        <h3 id="stepTitle">Sensors capture hand movement</h3>
+        <p class="detail-copy" id="stepText">Flex sensors bend with the fingers, while motion-tracking modules can detect hand orientation and movement. These signals tell the system how the wearer is moving.</p>
+        <div class="component-caption" id="componentCaption">FLEX SENSORS · IMU / MOTION TRACKING MODULE</div>
+        <div class="mini-process" aria-label="Process overview">
+          <div class="mini-node active" data-mini="0"><span class="mini-icon">⌁</span><small>Motion<br>capture</small></div><span>›</span>
+          <div class="mini-node" data-mini="1"><span class="mini-icon">▦</span><small>Data<br>processing</small></div><span>›</span>
+          <div class="mini-node" data-mini="2"><span class="mini-icon">ϟ</span><small>Haptic<br>actuation</small></div><span>›</span>
+          <div class="mini-node" data-mini="3"><span class="mini-icon">∿</span><small>Tactile<br>feedback</small></div>
+        </div>
+        <div class="detail-controls"><button class="btn" id="prevStep" type="button" disabled>← Previous</button><button class="btn primary" id="nextStep" type="button">Next stage →</button></div>
+      </div>
+    </article>
+    <p class="note">The exact design varies. Some gloves combine motion sensors and haptic actuators, while others receive interaction signals from an external computer or VR system.</p>
+  </div>
+</section>
+
+<section id="applications" class="section page-view applications-redesign">
+  <div class="wrap page-nav">
+    <button class="btn page-back" data-page="exploreMenu" type="button">← Back to topics</button>
+  </div>
+  <div class="wrap reveal applications-shell">
+    <div class="section-head applications-heading">
+      <div class="eyebrow">03 / REAL-WORLD APPLICATIONS</div>
+      <h2>Beyond the <span class="gradient">virtual world.</span></h2>
+      <p>Explore how wearable haptics can create immersive experiences and support more intuitive human–technology interaction.</p>
+    </div>
+
+    <div class="case-switcher" role="tablist" aria-label="Choose a real-world application">
+      <button class="case-tab active" type="button" role="tab" aria-selected="true" aria-controls="case-vr" data-case="0">
+        <span class="case-tab-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 12h5l3-4h8l3 4h5v11h-5l-3 4h-6l-3-4H4z"/><circle cx="11" cy="17" r="3"/><circle cx="21" cy="17" r="3"/><path d="M14 17h4"/></svg></span>
+        <span class="case-tab-copy"><small>CASE 01 · VR GAMING</small><strong>bHaptics TactSuit</strong><em>Feel the virtual world</em></span>
+      </button>
+      <button class="case-tab" type="button" role="tab" aria-selected="false" aria-controls="case-prosthetic" data-case="1">
+        <span class="case-tab-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M12 27V15a2 2 0 0 1 4 0v5-9a2 2 0 0 1 4 0v9-6a2 2 0 0 1 4 0v8c0 4-3 7-7 7h-3c-3 0-5-2-6-5l-2-5a2 2 0 0 1 4-1z"/><path d="M8 8l-3-3m19 3 3-3"/></svg></span>
+        <span class="case-tab-copy"><small>CASE 02 · MEDICAL & ASSISTIVE TECH</small><strong>Prosthetic Hand Feedback</strong><em>Restore artificial touch</em></span>
+      </button>
+    </div>
+
+    <article id="case-vr" class="case-panel active" role="tabpanel">
+      <div class="case-panel-head">
+        <div><div class="case-kicker">CASE STUDY 01 · IMMERSIVE ENTERTAINMENT</div><h3>bHaptics <span class="gradient">TactSuit + TactSleeve</span></h3><p>Turning in-game events into physical sensations on the arms and torso.</p></div>
+        <span class="case-number">01 / 02</span>
+      </div>
+      <div class="case-body">
+        <div class="media-frame">
+          <iframe src="https://www.youtube-nocookie.com/embed/DTXM21CK--M?start=74&rel=0" title="bHaptics VR gameplay demonstration starting at 1 minute 14 seconds" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="case-info">
+          <h4>Watch the real VR gameplay</h4>
+          <p>The player wears a bHaptics TactSleeve on the arms, alongside a haptic vest. The wearable devices translate supported in-game events into localized vibration feedback.</p>
+          <ul class="observe-list">
+            <li>Notice how the arms respond when different spells are cast.</li>
+            <li>Watch for feedback when the player is hit or attacked.</li>
+            <li>Compare the sensations delivered to the arms and chest.</li>
+          </ul>
+          <div class="prompt-box"><strong>THINK ABOUT IT</strong><p>How do visual events and tactile feedback work together to make the virtual experience feel more immersive?</p></div>
+        </div>
+      </div>
+      <div class="case-footer"><span class="source-note">Video supplied for this project · Playback begins at 01:14</span><a class="source-link" href="https://www.bhaptics.com/en/shop/buy-tactsuit/tactsleeve/" target="_blank" rel="noopener">Explore TactSleeve ↗</a></div>
+    </article>
+
+    <article id="case-prosthetic" class="case-panel" role="tabpanel" hidden>
+      <div class="case-panel-head">
+        <div><div class="case-kicker">CASE STUDY 02 · MEDICAL & ASSISTIVE TECHNOLOGY</div><h3>Giving prosthetic hands <span class="gradient">a sense of touch.</span></h3><p>A research prototype that sends artificial touch signals from a prosthetic hand to a wearable armband.</p></div>
+        <span class="case-number">02 / 02</span>
+      </div>
+      <div class="case-body">
+        <div class="research-visual" role="img" aria-label="Illustration of a prosthetic hand sending fingertip force information to a soft robotic armband">
+          <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="prostheticMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d7f2ff"/><stop offset=".48" stop-color="#5684a6"/><stop offset="1" stop-color="#183b5b"/></linearGradient>
+              <linearGradient id="armbandFill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1d5c83"/><stop offset="1" stop-color="#092440"/></linearGradient>
+              <filter id="caseGlow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <g stroke="#4abfff" opacity=".16" stroke-dasharray="3 9"><path d="M25 70H695M25 140H695M25 210H695M25 280H695M25 350H695M100 30V370M200 30V370M300 30V370M400 30V370M500 30V370M600 30V370"/></g>
+            <text x="40" y="35" fill="#7edfff" font-size="13" letter-spacing="2">ARTIFICIAL TOUCH FEEDBACK SYSTEM</text>
+            <g transform="translate(60 95)" stroke="#d9f5ff" stroke-width="4" stroke-linejoin="round">
+              <path d="M85 205L112 170 155 160 184 184 176 223 145 255 102 258 70 237Z" fill="url(#prostheticMetal)"/>
+              <path d="M105 175L88 120 70 75Q65 55 81 49Q98 44 104 65L126 126" fill="url(#prostheticMetal)"/>
+              <path d="M135 164L132 82 132 32Q134 12 151 14Q168 16 166 37L166 130" fill="url(#prostheticMetal)"/>
+              <path d="M163 163L180 91 194 48Q201 30 216 37Q230 44 222 63L201 147" fill="url(#prostheticMetal)"/>
+              <path d="M180 191L221 151 251 129Q268 119 279 133Q290 149 274 162L225 210" fill="url(#prostheticMetal)"/>
+              <path d="M95 214L125 235 158 225 187 198" fill="none" stroke="#5be1ff" stroke-width="5"/>
+              <g fill="#5fe4ff" stroke="#d8faff" filter="url(#caseGlow)"><circle cx="104" cy="65" r="7"/><circle cx="150" cy="36" r="7"/><circle cx="210" cy="52" r="7"/></g>
+              <path d="M70 270L40 292H-5" fill="none" stroke="#64dfff" stroke-width="2"/>
+            </g>
+            <text x="125" y="385" fill="#bdeaff" font-size="15" text-anchor="middle">PROSTHETIC HAND</text>
+            <path d="M340 190H430" stroke="#63dfff" stroke-width="3" stroke-dasharray="7 7" filter="url(#caseGlow)"/>
+            <path d="m416 178 15 12-15 12" fill="none" stroke="#63dfff" stroke-width="3"/>
+            <text x="385" y="165" fill="#8feaff" font-size="13" text-anchor="middle">FORCE SIGNAL</text>
+            <g transform="translate(470 125)">
+              <path d="M0 40Q12 0 42 0H175Q205 0 217 40V115Q205 155 175 155H42Q12 155 0 115Z" fill="url(#armbandFill)" stroke="#a8eaff" stroke-width="3"/>
+              <rect x="18" y="23" width="181" height="108" rx="22" fill="#0b2139" stroke="#58cfff" stroke-width="2"/>
+              <g fill="#2c83b2" stroke="#9beaff" stroke-width="2"><rect x="35" y="42" width="42" height="70" rx="13"/><rect x="88" y="42" width="42" height="70" rx="13"/><rect x="141" y="42" width="42" height="70" rx="13"/></g>
+              <g fill="#78eaff" opacity=".9"><path d="M56 92V62m-7 7 7-7 7 7M109 92V62m-7 7 7-7 7 7M162 92V62m-7 7 7-7 7 7" stroke="#78eaff" stroke-width="3" fill="none"/></g>
+            </g>
+            <text x="580" y="310" fill="#bdeaff" font-size="15" text-anchor="middle">SOFT ROBOTIC ARMBAND</text>
+            <text x="360" y="365" fill="#70dfff" font-size="13" text-anchor="middle" letter-spacing="1.5">FINGERTIP FORCE → PRESSURE / VIBRATION CUES ON THE ARM</text>
+          </svg>
+        </div>
+        <div class="case-info">
+          <h4>How does the system work?</h4>
+          <p>Sensors in the prosthetic hand detect forces at the fingertips. A wearable soft robotic armband then delivers corresponding tactile information to the wearer's upper arm through inflatable chambers and vibrotactile cues.</p>
+          <ul class="observe-list">
+            <li>The artificial fingers detect how firmly an object is being gripped.</li>
+            <li>The system sends this information to the wearable armband.</li>
+            <li>Pressure and vibration cues help the wearer adjust grip force.</li>
+          </ul>
+          <div class="case-facts"><div class="case-fact"><b>12</b><small>research participants</small></div><div class="case-fact"><b>1</b><small>participant with congenital limb absence</small></div><div class="case-fact"><b>2022</b><small>published research</small></div></div>
+          <div class="prompt-box"><strong>THINK ABOUT IT</strong><p>How can artificial touch help someone control a prosthetic hand more accurately, even when they cannot see the object?</p></div>
+          <p class="research-caution">This was a research experiment, not a fully validated clinical product. Eleven participants did not have upper-limb absence.</p>
+        </div>
+      </div>
+      <div class="case-footer"><span class="source-note">Research: Abd et al., Scientific Reports (2022), DOI: 10.1038/s41598-022-04953-1</span><a class="source-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8837642/" target="_blank" rel="noopener">Open paper & Movie S3 / S4 ↗</a></div>
+    </article>
+
+    <div class="case-transition"><span class="case-transition-mark">✦</span><div><strong>From immersion to independence.</strong><p>Haptic technology can enrich virtual experiences and also support more intuitive interaction with assistive devices.</p></div></div>
+  </div>
+</section>
+
+<section id="future" class="section page-view">
+  <div class="wrap page-nav">
+    <button class="btn page-back" data-page="exploreMenu" type="button">← Back to topics</button>
+  </div>
+  <div class="wrap">
+    <div class="section-head future-intro">
+      <div class="eyebrow">04 · LIMITATIONS &amp; FUTURE DIRECTIONS</div>
+      <h2>How close are we to <span class="gradient">the real feeling of touch?</span></h2>
+      <p>Wearable haptics can recreate parts of the sense of touch. But making a digital object feel exactly like a real one remains a major challenge.</p>
+    </div>
+
+    <div class="future-hero">
+      <div class="future-statement">
+        <div class="future-kicker">THE BIGGEST CHALLENGE</div>
+        <h3>Simulating a touch is not the same as <span class="gradient">recreating it.</span></h3>
+        <p>A vibration can signal contact. Pressure can suggest force. Yet real touch is much richer than a single sensation.</p>
+      </div>
+      <div class="future-visual" aria-label="Concept illustration of a hand reaching towards a digital touch field">
+        <span class="touch-label left">PHYSICAL TOUCH</span>
+        <svg class="touch-hand" viewBox="0 0 220 220" role="img" aria-label="Stylised technical hand with glowing touch points">
+          <defs>
+            <linearGradient id="handMetal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5f7ff"/><stop offset=".48" stop-color="#76b8dd"/><stop offset="1" stop-color="#245477"/></linearGradient>
+            <filter id="handGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <path d="M79 190Q58 181 55 158L42 111Q38 96 49 92Q61 88 67 104L80 135L68 52Q66 36 79 34Q93 32 96 49L105 111L103 29Q103 12 117 12Q131 12 132 30L137 111L145 43Q147 27 160 29Q173 31 171 48L164 119L178 76Q184 61 196 67Q208 73 201 90L181 157Q174 184 148 195Z" fill="url(#handMetal)" stroke="#c7edff" stroke-width="2.5"/>
+          <path d="M96 113L91 57M130 111L126 42M162 119L165 58" stroke="#e7faff" stroke-width="3" opacity=".55" fill="none"/>
+          <g fill="#8cf0ff" filter="url(#handGlow)"><circle cx="78" cy="45" r="5"/><circle cx="116" cy="25" r="5"/><circle cx="158" cy="43" r="5"/><circle cx="181" cy="83" r="5"/><circle cx="105" cy="145" r="4"/></g>
+          <g fill="none" stroke="#70dfff" stroke-width="1.5" opacity=".65"><path d="M24 72q-18 18 0 36M13 58q-30 30 0 62M188 20q18 18 0 36"/></g>
+        </svg>
+        <span class="touch-label right">DIGITAL FEEDBACK</span>
+      </div>
+    </div>
+
+    <div class="section-mini-title">Why is realistic touch so difficult?</div>
+    <div class="reality-grid">
+      <article class="reality-card">
+        <div class="reality-icon">▧</div>
+        <h4>Texture</h4>
+        <p>Real surfaces can feel smooth, rough, sticky or grainy. Reproducing these fine differences is difficult.</p>
+      </article>
+      <article class="reality-card">
+        <div class="reality-icon">◈</div>
+        <h4>Material &amp; hardness</h4>
+        <p>A soft cushion, a rubber ball and a metal object respond differently when touched or squeezed.</p>
+      </article>
+      <article class="reality-card">
+        <div class="reality-icon">❄</div>
+        <h4>Temperature &amp; subtle force</h4>
+        <p>Warmth, coldness and small changes in pressure are also part of how we recognise objects.</p>
+      </article>
+    </div>
+
+    <div class="focus-panel">
+      <div class="focus-head">
+        <div><div class="eyebrow">THE SENSORY GAP</div><h3>Real touch vs. digital touch</h3></div>
+        <p>Today's devices can reproduce selected cues, but not yet the full combination of sensations we experience in everyday life.</p>
+      </div>
+      <div class="touch-compare">
+        <div class="touch-side real">
+          <h4>REAL-WORLD TOUCH</h4>
+          <div class="touch-chip-row">
+            <span class="touch-chip">Texture</span><span class="touch-chip">Hardness</span><span class="touch-chip">Temperature</span><span class="touch-chip">Friction</span><span class="touch-chip">Fine pressure</span><span class="touch-chip">Shape</span>
+          </div>
+        </div>
+        <div class="gap-arrow">⇄</div>
+        <div class="touch-side digital">
+          <h4>COMMON HAPTIC CUES</h4>
+          <div class="touch-chip-row">
+            <span class="touch-chip">Vibration</span><span class="touch-chip">Pressure</span><span class="touch-chip">Force cues</span><span class="touch-chip">Limited thermal cues</span>
+          </div>
+        </div>
+      </div>
+      <p class="gap-caption">The challenge is to make digital feedback richer, more precise and more natural.</p>
+    </div>
+
+    <div class="section-mini-title">What could make touch feel more realistic?</div>
+    <p style="color:var(--muted);max-width:760px;margin-top:-5px">Future systems may combine different technologies instead of relying on vibration or pressure alone. Select a direction to explore.</p>
+    <div class="future-tabs" role="tablist" aria-label="Future haptic technology directions">
+      <button class="future-tab active" type="button" data-future="multi" role="tab" aria-selected="true">01 · Multimodal feedback</button>
+      <button class="future-tab" type="button" data-future="soft" role="tab" aria-selected="false">02 · Soft materials</button>
+      <button class="future-tab" type="button" data-future="ai" role="tab" aria-selected="false">03 · AI personalisation</button>
+    </div>
+    <div class="future-detail" id="futureDetail" role="tabpanel" aria-live="polite">
+      <div class="future-detail-icon" id="futureDetailIcon">✧</div>
+      <div><h4 id="futureDetailTitle">Multimodal feedback</h4><p id="futureDetailText">Combining vibration, pressure and temperature could create richer sensations. Different feedback channels working together may help users distinguish between materials and interactions more naturally.</p></div>
+    </div>
+
+    <div class="section-mini-title">Other challenges to consider</div>
+    <div class="minor-limitations">
+      <div class="minor-limit"><strong>Cost &amp; accessibility</strong><span>Advanced components can make devices expensive and less widely available.</span></div>
+      <div class="minor-limit"><strong>Comfort &amp; portability</strong><span>Bulky or heavy wearables may restrict movement and long-term use.</span></div>
+      <div class="minor-limit"><strong>Individual differences</strong><span>People perceive touch differently, so feedback may need to be adapted.</span></div>
+    </div>
+
+    <div class="future-ending">
+      <div class="eyebrow">THE FUTURE OF TOUCH</div>
+      <h3>Beyond technology, <span class="gradient">towards human connection.</span></h3>
+      <p>From immersive gaming to assistive technology, the goal is not simply to make digital experiences more realistic. It is to make interactions with the digital world feel more natural, meaningful and human.</p>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px">
+      <button class="btn" data-page="applications" type="button">← Previous: Applications</button>
+      <button class="btn primary" data-page="exploreMenu" type="button">Back to all topics ↗</button>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="wrap footer"><span>HAPTIC LAB · FEEL THE DIGITAL WORLD</span><span>An interactive introduction to haptic wearables.</span></footer>
+<script>
+function showPage(id){
+  document.querySelectorAll('.page-view').forEach(view=>view.classList.toggle('active',view.id===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('exploreBtn').addEventListener('click',()=>showPage('exploreMenu'));
+document.querySelectorAll('[data-page]').forEach(button=>{
+  button.addEventListener('click',()=>showPage(button.dataset.page));
+});
+
+const componentArt = [
+`<svg viewBox="0 0 720 470" role="img" aria-label="Close-up technical illustration of a smart glove with flex sensors and motion tracking module"><defs><linearGradient id="gloveA" x2="1" y2="1"><stop stop-color="#49647e"/><stop offset=".48" stop-color="#142b45"/><stop offset="1" stop-color="#07182d"/></linearGradient><linearGradient id="metalA" x2="0" y2="1"><stop stop-color="#e1f7ff"/><stop offset=".45" stop-color="#5ca6d0"/><stop offset="1" stop-color="#17436a"/></linearGradient><filter id="glowA"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g opacity=".22" stroke="#4abfff"><path d="M40 80H680M40 160H680M40 240H680M40 320H680M40 400H680M100 35V435M220 35V435M340 35V435M460 35V435M580 35V435" stroke-dasharray="3 9"/></g><circle cx="490" cy="205" r="130" fill="none" stroke="#28c9ff" opacity=".24"/><circle cx="490" cy="205" r="102" fill="none" stroke="#28c9ff" opacity=".45" stroke-dasharray="5 9"/><path d="M80 345Q100 280 190 250L390 180Q445 160 478 190L540 250Q555 280 520 305L300 410Q190 455 110 405Z" fill="url(#gloveA)" stroke="#789bb8" stroke-width="3"/><path d="M175 305Q250 250 365 220L485 190" fill="none" stroke="#263f59" stroke-width="76" stroke-linecap="round"/><path d="M175 305Q250 250 365 220L485 190" fill="none" stroke="url(#metalA)" stroke-width="17" stroke-linecap="round"/><path d="M175 305Q250 250 365 220L485 190" fill="none" stroke="#d6f8ff" stroke-width="3" stroke-dasharray="6 9"/><g transform="translate(315 260) rotate(-22)"><rect x="-55" y="-35" width="142" height="90" rx="15" fill="#10243a" stroke="#5edaff" stroke-width="3"/><rect x="-40" y="-20" width="112" height="60" rx="8" fill="#1b4568"/><path d="M-25 -5h82M-25 8h82M-25 21h82" stroke="#9cecff" stroke-width="4"/><circle cx="52" cy="28" r="6" fill="#62e7ff" filter="url(#glowA)"/></g><g transform="translate(145 355) rotate(-22)"><rect x="-35" y="-23" width="95" height="58" rx="10" fill="#142d46" stroke="#69d9ff" stroke-width="3"/><circle cx="-8" cy="6" r="7" fill="#67eaff"/><circle cx="24" cy="6" r="7" fill="#67eaff"/></g><path d="M470 178L555 105H655" fill="none" stroke="#59dcff" stroke-width="2"/><rect x="545" y="76" width="130" height="42" rx="8" fill="#0c3152" stroke="#4edaff"/><text x="610" y="103" fill="#dffaff" font-size="16" text-anchor="middle">FLEX SENSOR</text><path d="M155 380L85 420H40" fill="none" stroke="#59dcff" stroke-width="2"/><text x="42" y="448" fill="#bdeaff" font-size="15">MOTION MODULE</text><g fill="#68e2ff" filter="url(#glowA)"><circle cx="490" cy="205" r="5"/><circle cx="365" cy="220" r="4"/><circle cx="175" cy="305" r="4"/></g><text x="55" y="55" fill="#7edfff" font-size="13" letter-spacing="3">01 / MOTION INPUT</text></svg>`,
+`<svg viewBox="0 0 720 470" role="img" aria-label="Detailed microcontroller circuit board processing sensor signals"><defs><linearGradient id="boardB" x2="1" y2="1"><stop stop-color="#1b737b"/><stop offset="1" stop-color="#092c43"/></linearGradient><linearGradient id="chipB" x2="0" y2="1"><stop stop-color="#829eb3"/><stop offset="1" stop-color="#1a3047"/></linearGradient><filter id="glowB"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g opacity=".18" stroke="#51d8e9"><path d="M40 80H680M40 160H680M40 240H680M40 320H680M40 400H680M120 35V435M240 35V435M360 35V435M480 35V435M600 35V435" stroke-dasharray="3 9"/></g><g transform="rotate(-7 360 235)"><rect x="105" y="90" width="510" height="300" rx="25" fill="url(#boardB)" stroke="#73e7e6" stroke-width="3"/><g fill="none" stroke="#6fe9dd" stroke-width="4" opacity=".85"><path d="M145 150H250V190H290M470 135H565V190H590M145 325H245V285H290M470 340H560V290H590M360 90V140M360 340V390"/><path d="M160 235H255M465 235H565"/></g><rect x="275" y="145" width="175" height="175" rx="18" fill="url(#chipB)" stroke="#d0f4f5" stroke-width="3"/><rect x="305" y="175" width="115" height="115" rx="12" fill="#071a2d" stroke="#72e6ff" stroke-width="3"/><text x="362" y="224" text-anchor="middle" fill="#9bf0ff" font-size="23" font-weight="700">MCU</text><text x="362" y="251" text-anchor="middle" fill="#70d8ed" font-size="12">PROCESSOR</text><g stroke="#d4edf0" stroke-width="6"><path d="M300 135v-20m25 20v-20m25 20v-20m25 20v-20m25 20v-20m25 20v-20M300 320v20m25-20v20m25-20v20m25-20v20m25-20v20m25-20v20M265 175h-20m20 28h-20m20 28h-20m20 28h-20m20 28h-20M450 175h20m-20 28h20m-20 28h20m-20 28h20m-20 28h20"/></g><g fill="#d6c18d"><rect x="165" y="180" width="54" height="30" rx="5"/><rect x="500" y="275" width="58" height="30" rx="5"/><rect x="165" y="270" width="54" height="30" rx="5"/></g><g fill="#d8faff"><circle cx="135" cy="120" r="7"/><circle cx="585" cy="120" r="7"/><circle cx="135" cy="360" r="7"/><circle cx="585" cy="360" r="7"/></g></g><path d="M445 145L540 75H665" fill="none" stroke="#65e3ff" stroke-width="2"/><rect x="530" y="48" width="145" height="42" rx="8" fill="#0c3152" stroke="#4edaff"/><text x="602" y="75" fill="#dffaff" font-size="16" text-anchor="middle">CONTROL CHIP</text><g fill="#6be6ff" filter="url(#glowB)"><circle cx="145" cy="235" r="5"/><circle cx="575" cy="235" r="5"/><circle cx="360" cy="105" r="5"/></g><text x="55" y="55" fill="#7edfff" font-size="13" letter-spacing="3">02 / SIGNAL PROCESSING</text><text x="360" y="440" fill="#bdeaff" font-size="15" text-anchor="middle">SENSOR DATA → COMPUTATION → OUTPUT COMMAND</text></svg>`,
+`<svg viewBox="0 0 720 470" role="img" aria-label="Miniature vibration motor and linear actuator generating haptic feedback"><defs><linearGradient id="steelC" x2="0" y2="1"><stop stop-color="#d9eff9"/><stop offset=".45" stop-color="#648da8"/><stop offset="1" stop-color="#1a3b58"/></linearGradient><linearGradient id="motorC" x2="1" y2="1"><stop stop-color="#54748e"/><stop offset=".5" stop-color="#1c3852"/><stop offset="1" stop-color="#091b2f"/></linearGradient><filter id="glowC"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></filter></defs><g opacity=".2" stroke="#4abfff"><path d="M40 80H680M40 160H680M40 240H680M40 320H680M40 400H680M120 35V435M240 35V435M360 35V435M480 35V435M600 35V435" stroke-dasharray="3 9"/></g><g transform="translate(75 145)"><rect x="0" y="30" width="255" height="135" rx="66" fill="url(#motorC)" stroke="#a4c8dc" stroke-width="3"/><ellipse cx="50" cy="98" rx="35" ry="64" fill="#294965" stroke="#b6d8e9" stroke-width="3"/><path d="M85 55h115M85 75h115M85 95h115" stroke="#6bdcff" stroke-width="3" opacity=".7"/><rect x="225" y="78" width="90" height="38" rx="10" fill="url(#steelC)"/><path d="M315 97h55" stroke="#e4f8ff" stroke-width="10" stroke-linecap="round"/></g><g transform="translate(430 205)"><rect x="0" y="0" width="180" height="82" rx="16" fill="#203f5a" stroke="#a2c8dc" stroke-width="3"/><rect x="22" y="18" width="136" height="46" rx="9" fill="#0a2138" stroke="#65dfff" stroke-width="2"/><path d="M90 0V-58" stroke="#c5dbe8" stroke-width="17"/><path d="M90 -58V-90" stroke="#e8f8ff" stroke-width="9"/><circle cx="90" cy="-100" r="17" fill="#65dfff" filter="url(#glowC)"/></g><path d="M200 180L245 95H350" fill="none" stroke="#65dfff" stroke-width="2"/><rect x="245" y="65" width="165" height="43" rx="8" fill="#0c3152" stroke="#4edaff"/><text x="327" y="92" fill="#dffaff" font-size="15" text-anchor="middle">VIBRATION MOTOR</text><path d="M520 105L575 75H675" fill="none" stroke="#65dfff" stroke-width="2"/><rect x="545" y="48" width="130" height="42" rx="8" fill="#0c3152" stroke="#4edaff"/><text x="610" y="75" fill="#dffaff" font-size="14" text-anchor="middle">ACTUATOR</text><g fill="none" stroke="#5bdcff" stroke-width="3" opacity=".8" filter="url(#glowC)"><path d="M55 315q-28 28 0 56M32 295q-48 48 0 96M660 315q28 28 0 56M683 295q48 48 0 96"/></g><text x="360" y="440" fill="#bdeaff" font-size="15" text-anchor="middle">ELECTRICAL SIGNAL → MECHANICAL MOVEMENT</text><text x="55" y="55" fill="#7edfff" font-size="13" letter-spacing="3">03 / PHYSICAL OUTPUT</text></svg>`,
+`<svg viewBox="0 0 720 470" role="img" aria-label="Actuator pad applying a tactile sensation to a fingertip"><defs><linearGradient id="skinD" x2="0" y2="1"><stop stop-color="#f0c6a8"/><stop offset="1" stop-color="#a86e66"/></linearGradient><linearGradient id="padD" x2="0" y2="1"><stop stop-color="#c5e2ef"/><stop offset="1" stop-color="#315777"/></linearGradient><filter id="glowD"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g opacity=".2" stroke="#4abfff"><path d="M40 80H680M40 160H680M40 240H680M40 320H680M40 400H680M120 35V435M240 35V435M360 35V435M480 35V435M600 35V435" stroke-dasharray="3 9"/></g><path d="M65 290Q100 195 235 190H555Q630 198 635 258V315Q620 365 555 368H180Q90 360 65 290Z" fill="url(#skinD)" stroke="#f5d4bd" stroke-width="3"/><path d="M105 278Q220 235 345 240H610" stroke="#ffe0c9" stroke-width="5" fill="none" opacity=".55"/><g transform="translate(275 70)"><rect x="0" y="0" width="170" height="100" rx="19" fill="url(#padD)" stroke="#c9edfa" stroke-width="3"/><rect x="23" y="20" width="124" height="58" rx="10" fill="#102b45" stroke="#69dfff" stroke-width="2"/><path d="M85 100V157" stroke="#d7eaf3" stroke-width="18"/><rect x="47" y="148" width="76" height="26" rx="9" fill="#68dcff" stroke="#e4fbff" stroke-width="2"/></g><path d="M360 250V190" stroke="#62ddff" stroke-width="4" stroke-dasharray="7 8"/><path d="m340 212 20 22 20-22" fill="none" stroke="#62ddff" stroke-width="4"/><g fill="none" stroke="#62dfff" stroke-width="3" filter="url(#glowD)"><path d="M235 190q-40 30 0 60M210 170q-68 50 0 100M485 190q40 30 0 60M510 170q68 50 0 100"/></g><path d="M435 95L545 55H675" fill="none" stroke="#65dfff" stroke-width="2"/><rect x="535" y="28" width="140" height="42" rx="8" fill="#0c3152" stroke="#4edaff"/><text x="605" y="55" fill="#dffaff" font-size="15" text-anchor="middle">CONTACT PAD</text><g fill="#68eaff" filter="url(#glowD)"><circle cx="360" cy="245" r="6"/><circle cx="310" cy="255" r="4"/><circle cx="410" cy="255" r="4"/></g><text x="55" y="55" fill="#7edfff" font-size="13" letter-spacing="3">04 / SENSATION TRANSFER</text><text x="360" y="440" fill="#bdeaff" font-size="15" text-anchor="middle">LOCALIZED PRESSURE / VIBRATION REACHES THE SKIN</text></svg>`
+];
+const componentCaptions = [
+ "FLEX SENSORS · IMU / MOTION TRACKING MODULE",
+ "MICROCONTROLLER · PCB · SIGNAL PROCESSING CHIP",
+ "VIBRATION MOTOR · LINEAR ACTUATOR · FORCE MECHANISM",
+ "CONTACT PAD · PRESSURE / VIBRATION TRANSFER TO SKIN"
+];
+const steps=[
+ {tag:"STAGE 01 · SENSING",title:"Sensors capture hand movement",text:"Flex sensors bend with the fingers, while motion-tracking modules can detect hand orientation and movement. These signals tell the system how the wearer is moving.",caption:componentCaptions[0]},
+ {tag:"STAGE 02 · PROCESSING",title:"A controller interprets the data",text:"A microcontroller on the circuit board receives sensor signals, processes the information and decides which feedback component should respond.",caption:componentCaptions[1]},
+ {tag:"STAGE 03 · ACTUATION",title:"Actuators generate the response",text:"Miniature vibration motors, linear actuators or mechanical mechanisms convert the controller's instructions into vibration, force or pressure.",caption:componentCaptions[2]},
+ {tag:"STAGE 04 · TACTILE FEEDBACK",title:"The sensation reaches the hand",text:"The actuator transfers a localized vibration or pressure cue through its contact point to the wearer's finger or palm, creating a physical sensation.",caption:componentCaptions[3]}
+];
+let currentStep=0;
+const stepButtons=[...document.querySelectorAll(".flow-step")];
+function showStep(i){currentStep=Math.max(0,Math.min(3,i));stepButtons.forEach((b,n)=>b.classList.toggle("active",n===currentStep));document.querySelectorAll(".mini-node").forEach((b,n)=>b.classList.toggle("active",n===currentStep));document.getElementById("visualIndex").textContent="0"+(currentStep+1)+" / 04";document.getElementById("stepTag").textContent=steps[currentStep].tag;document.getElementById("stepTitle").textContent=steps[currentStep].title;document.getElementById("stepText").textContent=steps[currentStep].text;document.getElementById("componentVisual").innerHTML=componentArt[currentStep];document.getElementById("componentCaption").textContent=steps[currentStep].caption;document.getElementById("prevStep").disabled=currentStep===0;document.getElementById("nextStep").disabled=currentStep===3;document.getElementById("nextStep").textContent=currentStep===3?"End of process":"Next stage →";}
+showStep(0);
+stepButtons.forEach((b)=>b.addEventListener("click",()=>showStep(Number(b.dataset.step))));
+document.getElementById("prevStep").addEventListener("click",()=>showStep(currentStep-1));
+document.getElementById("nextStep").addEventListener("click",()=>showStep(currentStep+1));
+const feedback=[
+ {title:"Vibration",text:"Small motors create vibrations on the fingers or palm. This can signal contact, alerts or interaction with a virtual object.",example:"Example: you feel a short buzz when your virtual finger touches a button."},
+ {title:"Pressure",text:"Mechanical or pneumatic mechanisms can apply force to the hand, creating a sense of resistance, squeezing or gripping.",example:"Example: the glove pushes back when you try to squeeze a virtual object."},
+ {title:"Touch",text:"Localized actuators can create tactile cues that suggest contact with a digital surface or object.",example:"Example: a cue tells you when your virtual fingertip makes contact with a surface."},
+ {title:"Temperature",text:"Some wearable systems use thermal components to create controlled warm or cool sensations.",example:"Example: a device may simulate the feeling of touching a warm or cool object."}
+];
+document.querySelectorAll(".choice").forEach(b=>b.addEventListener("click",()=>{const i=Number(b.dataset.feedback);document.querySelectorAll(".choice").forEach(x=>x.classList.toggle("active",x===b));document.getElementById("feedbackTag").textContent="FEEDBACK TYPE 0"+(i+1);document.getElementById("feedbackTitle").textContent=feedback[i].title;document.getElementById("feedbackText").textContent=feedback[i].text;document.getElementById("feedbackExample").textContent=feedback[i].example;}));
+
+
+const futureContent={
+  multi:{icon:"✧",title:"Multimodal feedback",text:"Combining vibration, pressure and temperature could create richer sensations. Different feedback channels working together may help users distinguish between materials and interactions more naturally."},
+  soft:{icon:"〰",title:"Soft & flexible materials",text:"Flexible materials and soft wearable structures could make haptic devices lighter, more comfortable and better able to follow the body's natural movement."},
+  ai:{icon:"◎",title:"AI-powered personalisation",text:"Adaptive systems could adjust the strength, timing and type of feedback according to a user's movements, responses and sensory needs."}
+};
+document.querySelectorAll("#future .future-tab").forEach(tab=>tab.addEventListener("click",()=>{
+  const item=futureContent[tab.dataset.future];
+  if(!item)return;
+  document.querySelectorAll("#future .future-tab").forEach(t=>{
+    const active=t===tab;
+    t.classList.toggle("active",active);
+    t.setAttribute("aria-selected",active?"true":"false");
+  });
+  document.getElementById("futureDetailIcon").textContent=item.icon;
+  document.getElementById("futureDetailTitle").textContent=item.title;
+  document.getElementById("futureDetailText").textContent=item.text;
+}));
+
+document.querySelectorAll("#applications .case-tab").forEach(tab=>tab.addEventListener("click",()=>{
+  const index=Number(tab.dataset.case);
+  document.querySelectorAll("#applications .case-tab").forEach((item,i)=>{
+    item.classList.toggle("active",i===index);
+    item.setAttribute("aria-selected",i===index?"true":"false");
+  });
+  document.querySelectorAll("#applications .case-panel").forEach((panel,i)=>{
+    panel.classList.toggle("active",i===index);
+    panel.hidden=i!==index;
+  });
+}));
+
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add("visible");observer.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
